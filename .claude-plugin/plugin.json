@@ -1,7 +1,7 @@
 {
     "name": "azure-architect-powerup",
-    "description": "Expert Azure cloud architecture and DevOps guidance. Part of Claude Code Powerups marketplace (https://github.com/waelouf/claude-code-powerups). Build production-grade Azure infrastructure with Bicep/Terraform, CI/CD pipelines, and comprehensive best practices.",
-    "version": "1.0.0",
+    "description": "Azure cloud architecture and DevOps guidance grounded in live Microsoft Learn documentation (bundled Microsoft Learn MCP server). Part of Claude Code Powerups marketplace (https://github.com/waelouf/claude-code-powerups). Bicep/Terraform, CI/CD, security, networking, monitoring, cost (live retail pricing), DR.",
+    "version": "2.0.0",
     "author": {
         "name": "Claude Code Powerups"
     },
@@ -42,6 +42,9 @@
         "best-practices",
         "deployment",
         "provisioning",
-        "azure-cli"
+        "azure-cli",
+        "microsoft-learn",
+        "live-docs",
+        "mcp"
     ]
 }

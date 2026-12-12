@@ -1,478 +1,104 @@
 # Azure Architect Powerup
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/waelouf/cc-powerup-azure-architect/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/waelouf/cc-powerup-azure-architect/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-Powerup-orange.svg)](https://github.com/waelouf/claude-code-powerups)
-[![Azure](https://img.shields.io/badge/Azure-Expert%20Guidance-0078D4.svg?logo=microsoftazure)](https://azure.microsoft.com)
+[![Azure](https://img.shields.io/badge/Azure-Live%20Docs-0078D4.svg?logo=microsoftazure)](https://learn.microsoft.com/azure/)
 
-> Expert guidance for building Azure cloud infrastructure and DevOps pipelines from scratch through production. Full lifecycle coverage - provision, configure, deploy, monitor, secure, optimize.
+> Azure architecture and DevOps guidance for Claude Code that stays current. It checks Microsoft's documentation live instead of relying on stale notes.
 
->**Part of [Claude Code Powerups](https://github.com/waelouf/claude-code-powerups)** - a marketplace of specialized plugins that extend Claude Code's capabilities.
+> **Part of [Claude Code Powerups](https://github.com/waelouf/claude-code-powerups)**, a marketplace of specialized plugins that extend Claude Code's capabilities.
 
-## Overview
+## Why "live docs"?
 
-This powerup provides comprehensive, research-backed guidance for Azure DevOps architecture based on 2024-2025 best practices. It covers the complete lifecycle from initial provisioning through production operations, with emphasis on:
+Azure changes every week: new SKUs, runtime versions going out of support, features moving from preview to GA, retirements, and price changes. Any skill that stores these facts is out of date the day after it's written.
 
-- **Infrastructure as Code**: Bicep and Terraform with real-world examples
-- **Security by Default**: Managed Identity, Private Endpoints, zero credentials
-- **Cost Optimization**: FinOps principles with actual pricing and savings calculations
-- **Production Readiness**: Multi-environment setup, monitoring, disaster recovery
-- **DevOps Automation**: CI/CD pipelines with GitHub Actions and Azure DevOps
+So this powerup splits the knowledge in two:
 
-## Quick Start
+| Stored in the skill (changes slowly) | Looked up live, every time (changes constantly) |
+|---|---|
+| Architecture principles (IaC, managed identity, least privilege, private data paths, observability) | API versions, SKUs and tiers, limits and quotas |
+| Step-by-step workflows and the decisions to settle first | Prices (via the Azure Retail Prices API) |
+| Common pitfalls | Runtime and Kubernetes versions, region availability |
+| A curated **map of official docs** per domain | Preview/GA status, CLI flags, retirements, code samples |
 
-### Basic Usage
+Live sources, in order of preference:
+1. **Microsoft Learn MCP server**, bundled with this plugin (`https://learn.microsoft.com/api/mcp`, free, no authentication). It provides `microsoft_docs_search`, `microsoft_docs_fetch`, and `microsoft_code_sample_search`.
+2. **WebFetch / WebSearch** on learn.microsoft.com and other Microsoft sources.
+3. **Your own Azure environment** (read-only `az` commands such as `az provider show`, `az vm list-skus`, and `az aks get-versions`), which shows what's available in *your* subscription.
+4. **Azure Retail Prices API**, which serves current list prices without authentication.
 
-Invoke the powerup to see the interactive menu:
+Answers end with a **Sources** list so you can see what was checked and how fresh it is.
+
+## Usage
+
+Just describe your Azure task. The skill triggers automatically for Azure architecture, IaC, deployment, security, networking, monitoring, cost, DR, and troubleshooting work:
 
 ```
-/azure-architect
+I need a Container Apps setup with a Postgres database and private networking in westeurope, Bicep please
 ```
 
-You'll be presented with 13 options:
-1. Provision new infrastructure
-2. Setup CI/CD pipeline
-3. Deploy application
-4. Setup monitoring
-5. Debug deployment
-6. Optimize costs
-7. Secure infrastructure
-8. Setup networking
-9. Design shared resources
-10. Scale infrastructure
-11. Setup environments
-12. Implement disaster recovery
-13. Something else
+Or jump straight to a workflow with a slash command:
 
-### Fast-Track Commands
+| Command | Workflow |
+|---|---|
+| `/azure-architect-powerup:provision` | Provision new infrastructure (Bicep/Terraform) |
+| `/azure-architect-powerup:deploy` | Deploy an application |
+| `/azure-architect-powerup:setup-cicd` | CI/CD with GitHub Actions or Azure Pipelines (OIDC) |
+| `/azure-architect-powerup:environments` | dev/staging/prod environments |
+| `/azure-architect-powerup:monitor` | Monitoring, logging, and alerts |
+| `/azure-architect-powerup:secure` | Identity, secrets, RBAC, and policy |
+| `/azure-architect-powerup:setup-network` | VNets, private endpoints, ingress, and egress |
+| `/azure-architect-powerup:scale` | Scaling and autoscale |
+| `/azure-architect-powerup:dr` | Backup and disaster recovery |
+| `/azure-architect-powerup:optimize-costs` | Cost estimates and reduction, with live pricing |
+| `/azure-architect-powerup:shared-resources` | Shared resources across products or tenants |
+| `/azure-architect-powerup:migrate` | Migration to Azure |
+| `/azure-architect-powerup:debug` | Debugging failed deployments |
 
-Skip the menu and go directly to a specific workflow:
-
-```bash
-# Provision infrastructure
-/azure-arch:provision
-
-# Deploy an application
-/azure-arch:deploy
-
-# Setup CI/CD with GitHub Actions
-/azure-arch:setup-cicd github
-
-# Debug a failed deployment
-/azure-arch:debug
-
-# Setup monitoring
-/azure-arch:monitor
-
-# Implement security best practices
-/azure-arch:secure
-
-# Optimize costs
-/azure-arch:optimize-costs
-
-# Configure networking
-/azure-arch:setup-network
-
-# Design shared resources (multi-product infrastructure)
-/azure-arch:shared-resources
-
-# Scale infrastructure
-/azure-arch:scale
-
-# Setup dev/staging/prod environments
-/azure-arch:environments
-
-# Implement disaster recovery
-/azure-arch:dr
-
-# Migrate to Azure
-/azure-arch:migrate
-```
-
-## Example Scenarios
-
-### Scenario 1: New Azure Project
-
-**Goal**: Start a new web application in Azure with proper infrastructure.
-
-```bash
-# Step 1: Setup environments first
-/azure-arch:environments
-
-# Step 2: Provision infrastructure
-/provision app service
-
-# Step 3: Setup CI/CD
-/azure-arch:setup-cicd github
-
-# Step 4: Deploy application
-/azure-arch:deploy
-
-# Step 5: Setup monitoring
-/azure-arch:monitor
-
-# Step 6: Secure infrastructure
-/azure-arch:secure
-```
-
-### Scenario 2: Multi-Product Shared Infrastructure
-
-**Goal**: Design database server shared across multiple products.
-
-```bash
-# Use the shared resources workflow
-/shared-resources database server
-```
-
-You'll get guidance on:
-- Multi-tenancy patterns (shared DB/schema, separate schema, separate DB)
-- Security architecture with Managed Identity
-- Cost allocation strategies
-- Governance and documentation templates
-
-### Scenario 3: Production Issues
-
-**Goal**: Debug deployment failure and 502 errors.
-
-```bash
-# Quick diagnostic
-/debug deployment failed with 502 errors
-```
-
-You'll get:
-- Immediate diagnostic commands
-- Common error patterns and fixes
-- Step-by-step troubleshooting methodology
-- Rollback strategies
-
-### Scenario 4: Cost Optimization
-
-**Goal**: Reduce monthly Azure spending.
-
-```bash
-# Analyze and optimize costs
-/azure-arch:optimize-costs
-```
-
-You'll get:
-- 7 optimization strategies with scripts
-- Right-sizing guidance based on metrics
-- Reserved Instance calculations
-- Auto-shutdown for dev/test resources
-- Budget alerts configuration
+Add details after the command, e.g. `/azure-architect-powerup:debug Bicep deploy fails with InvalidTemplateDeployment`.
 
 ## Structure
 
-### Workflows (13)
-
-Located in `workflows/`, these are comprehensive step-by-step guides:
-
-| Workflow | Purpose | Command |
-|----------|---------|---------|
-| provision-infrastructure.md | Create new Azure infrastructure from scratch | `/provision` |
-| setup-cicd-pipeline.md | Configure CI/CD with Azure DevOps or GitHub Actions | `/setup-cicd` |
-| deploy-application.md | Deploy apps to Azure services | `/deploy` |
-| setup-monitoring.md | Configure monitoring, logging, and alerts | `/monitor` |
-| debug-deployment.md | Troubleshoot failed deployments and issues | `/debug` |
-| optimize-costs.md | Analyze and reduce Azure spending | `/optimize-costs` |
-| secure-infrastructure.md | Implement security best practices | `/secure` |
-| setup-networking.md | Configure VNets, NSGs, Application Gateway | `/setup-network` |
-| design-shared-resources.md | Architect shared infrastructure for multiple products | `/shared-resources` |
-| scale-infrastructure.md | Handle growth and traffic scaling | `/scale` |
-| setup-environments.md | Create dev/staging/prod environments | `/environments` |
-| implement-disaster-recovery.md | Setup backup, restore, and failover | `/dr` |
-| migrate-to-azure.md | Migrate existing infrastructure to Azure | `/migrate` |
-
-### Reference Files (15)
-
-Located in `references/`, these contain deep domain knowledge:
-
-**Infrastructure:**
-- `infrastructure-as-code.md` - Bicep vs Terraform, Azure Verified Modules, state management
-- `compute-services.md` - App Service, Functions, Container Apps, AKS, VMs decision matrix
-- `storage-data.md` - Azure SQL, Cosmos DB, Storage Accounts with pricing
-
-**Architecture:**
-- `architecture-patterns.md` - Microservices, API Gateway, CQRS, Circuit Breaker, BFF
-- `multi-tenancy-patterns.md` - Shared database/schema, database-per-tenant, governance
-- `anti-patterns.md` - What NOT to do across all domains
-
-**Deployment:**
-- `cicd-pipelines.md` - GitHub Actions with OIDC (no secrets!), Azure DevOps
-- `deployment-strategies.md` - Blue-green, canary, rolling updates, zero-downtime
-
-**Networking:**
-- `networking.md` - VNets, NSGs, Private Endpoints, Application Gateway
-
-**Kubernetes:**
-- `kubernetes-aks.md` - Production AKS setup, node pools, auto-scaling, security
-
-**Security:**
-- `security-identity.md` - Managed Identity (zero credentials), RBAC, Key Vault
-
-**Observability:**
-- `monitoring-observability.md` - Application Insights, Log Analytics, KQL queries
-
-**Operations:**
-- `cost-optimization.md` - FinOps fundamentals, real pricing, savings calculations
-- `disaster-recovery.md` - RTO/RPO, Azure Backup, Site Recovery, DR testing
-
-**Organization:**
-- `resource-organization.md` - Naming conventions, tagging strategies, management groups
-
-## Key Principles
-
-This powerup follows these core principles across all workflows:
-
-### 1. Infrastructure as Code is the Source of Truth
-
-All Azure resources MUST be defined in code (Bicep or Terraform). Never create resources manually in the portal for production.
-
-**Use Bicep when:**
-- Azure-only infrastructure
-- Want newest Azure features immediately
-- Prefer native Azure tooling
-
-**Use Terraform when:**
-- Multi-cloud or hybrid environments
-- Need mature ecosystem and community modules
-- Require advanced state management
-
-### 2. Azure CLI First, Portal Never
-
-Use Azure CLI (`az`) for all operations. The portal is for viewing and understanding, not for making changes.
-
-### 3. Security by Default
-
-**Never hardcode secrets.** Always use:
-- Azure Key Vault for secrets, keys, and certificates
-- Managed Identity for authentication (no credentials in code)
-- RBAC for access control (principle of least privilege)
-- Private Endpoints for data services (no public access)
-
-### 4. Cost Consciousness
-
-Every architectural decision has cost implications:
-- Right-size resources (don't over-provision)
-- Use auto-scaling to match actual demand
-- Implement auto-shutdown for non-production resources
-- Use Reserved Instances/Savings Plans for predictable workloads
-- Tag all resources for cost allocation
-
-### 5. Multi-Environment Architecture
-
-Design for multiple environments from day one:
-- **Dev**: Rapid iteration, minimal cost, auto-shutdown
-- **Staging**: Production-like, for integration testing
-- **Production**: High availability, disaster recovery, monitoring
-
-### 6. Observability is Not Optional
-
-Production systems without monitoring are blind systems:
-- Application Insights for application telemetry
-- Log Analytics for centralized logging
-- Azure Monitor for infrastructure metrics
-- Alerts for proactive issue detection
-
-### 7. Deployment Automation
-
-Manual deployments create inconsistency and errors. All deployments must flow through CI/CD pipelines with:
-- YAML-based pipeline definitions (version controlled)
-- Deployment strategies (blue-green, canary)
-- Automated testing and validation
-
-## Code Examples
-
-All workflows include production-ready code examples:
-
-### Bicep Example
-```bicep
-param environment string  // 'dev', 'staging', 'prod'
-param location string = resourceGroup().location
-
-var config = {
-  dev: { sku: 'B1', instances: 1 }
-  staging: { sku: 'P1v3', instances: 2 }
-  prod: { sku: 'P2v3', instances: 3 }
-}[environment]
-
-resource appService 'Microsoft.Web/sites@2023-12-01' = {
-  name: 'app-myapp-${environment}-${location}'
-  location: location
-  identity: { type: 'SystemAssigned' }
-  properties: {
-    serverFarmId: appServicePlan.id
-    httpsOnly: true
-  }
-}
+```
+.claude-plugin/plugin.json
+.mcp.json                         # Microsoft Learn MCP server (live docs)
+commands/                         # 13 fast-track slash commands
+skills/azure-architect/
+├── SKILL.md                      # principles, routing, output expectations
+├── workflows/                    # 13 decision checklists (no hardcoded versions or prices)
+└── references/
+    ├── live-docs.md              # how to look things up and cite them
+    └── docs-map.md               # curated official docs per domain, each with a search fallback
+scripts/check_docs_links.py       # maintainer tool: finds moved or broken doc links
 ```
 
-### Terraform Example
-```hcl
-variable "environment" {
-  type = string
-}
+## Core principles
 
-locals {
-  config = {
-    dev     = { sku = "B1", instances = 1 }
-    staging = { sku = "P1v3", instances = 2 }
-    prod    = { sku = "P2v3", instances = 3 }
-  }
-}
+1. **Infrastructure as Code is the source of truth.** Use Bicep or Terraform, start from Azure Verified Modules, and run what-if/plan before applying.
+2. **No secrets.** Use managed identity, OIDC workload identity federation for CI/CD, and Key Vault (RBAC model) for whatever remains.
+3. **Least privilege**, with specific roles at narrow scopes.
+4. **Private by default for data**, using private endpoints and no public network access.
+5. **Observability before production**, with workspace-based App Insights (connection string or OpenTelemetry), diagnostic settings, and meaningful alerts.
+6. **Environments from day one**: one template with per-environment parameters, CAF naming, and tags.
+7. **Cost is a design input**, with live list-price estimates and commitments only after right-sizing.
+8. **Reliability that matches RTO/RPO**, not maximum redundancy by default.
+9. **Pipelines with safe deployment** and a tested rollback.
 
-resource "azurerm_service_plan" "main" {
-  name                = "asp-myapp-${var.environment}-eastus"
-  location            = "eastus"
-  resource_group_name = azurerm_resource_group.main.name
-  os_type             = "Linux"
-  sku_name            = local.config[var.environment].sku
-  worker_count        = local.config[var.environment].instances
-}
-```
+## Safety
 
-### GitHub Actions CI/CD
-```yaml
-- uses: azure/login@v2
-  with:
-    client-id: ${{ secrets.AZURE_CLIENT_ID }}
-    tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-    subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+The skill uses read-only `az` commands freely to check your environment. It asks before running anything that creates, changes, or deletes resources, or that costs money.
 
-- name: Deploy infrastructure
-  run: |
-    az deployment group create \
-      --resource-group myapp-prod-rg \
-      --template-file main.bicep \
-      --parameters main.parameters.prod.json
-```
+## Maintaining
 
-## What Makes This Powerup Special
-
-✅ **Research-backed** - Based on 2024-2025 Azure best practices and official documentation
-
-✅ **Production-ready** - Real-world examples, not toy demos
-
-✅ **Complete code** - Full Bicep/Terraform templates, not just snippets
-
-✅ **Cost-conscious** - Actual 2024-2025 pricing with savings calculations
-
-✅ **Security-first** - Managed Identity, Private Endpoints, zero credentials
-
-✅ **Decision guidance** - When to use Bicep vs Terraform, App Service vs AKS, etc.
-
-✅ **Anti-patterns included** - Shows what NOT to do (just as important as best practices)
-
-✅ **Full lifecycle** - Build → Debug → Optimize → Ship
-
-✅ **Standards compliant** - Pure XML structure following Agent Skills best practices
-
-## Common Workflows
-
-### Daily Development
+Doc links move occasionally. Run this periodically, e.g. in a scheduled CI job:
 
 ```bash
-# Deploy changes to dev
-/azure-arch:deploy
-
-# Check monitoring
-/azure-arch:monitor
-
-# Debug issues
-/azure-arch:debug
+python scripts/check_docs_links.py
 ```
 
-### Weekly Operations
-
-```bash
-# Review costs
-/azure-arch:optimize-costs
-
-# Check security posture
-/azure-arch:secure
-```
-
-### Monthly Planning
-
-```bash
-# Scale for expected growth
-/azure-arch:scale
-
-# Review DR readiness
-/azure-arch:dr
-```
-
-### Project Milestones
-
-```bash
-# Setup new environment
-/azure-arch:environments
-
-# Configure networking
-/azure-arch:setup-network
-
-# Implement shared infrastructure
-/azure-arch:shared-resources
-```
-
-## Tips for Best Results
-
-1. **Be specific**: Instead of `/azure-arch:provision`, try `/azure-arch:provision aks cluster for production`
-2. **Provide context**: Mention your current setup, constraints, or requirements
-3. **Ask follow-ups**: The powerup has deep knowledge - don't hesitate to ask for clarification
-4. **Copy code carefully**: All examples are production-ready but adjust for your naming conventions
-5. **Check references**: If you need deeper understanding, ask to see specific reference files
-
-## Pricing Examples (2024-2025)
-
-The powerup includes real pricing throughout:
-
-**App Service (Linux):**
-- B1 (dev): $13/month
-- P1v3 (staging): $146/month
-- P2v3 (prod): $292/month
-
-**Azure SQL Database:**
-- Basic (dev): $5/month
-- S3 (prod): $150/month
-- P2 (high performance): $500/month
-
-**Savings:**
-- Reserved Instances: 31-50% off
-- Auto-shutdown (dev): ~$55/month per VM
-- Right-sizing: Often 30-50% savings
-
-## Support and Feedback
-
-This powerup is part of the [Claude Code Powerups](https://github.com/waelouf/claude-code-powerups) marketplace.
-
-This powerup is part of the Azure DevOps architect expertise collection. For issues or suggestions, please provide feedback through Claude Code.
-
-## Technical Details
-
-### Architecture
-- **Structure**: Three-layer progressive disclosure (SKILL.md → commands → workflows → references)
-- **Compliance**: Pure XML structure in all reference files (no markdown headings)
-- **Lines of Code**: 22,241 lines of expert guidance
-- **Files**: 45 total (1 skill, 13 commands, 13 workflows, 15 references, 3 docs)
-
-### Version Information
-
-**Version**: 1.0.0
-**Released**: February 2025
-**Azure API Versions**: 2023-2024 stable releases
-**Terraform Provider**: azurerm 3.x+
-**Bicep**: 0.x latest
-**Knowledge Cutoff**: January 2025
+A broken link isn't fatal, because every docs-map entry has a search query the skill falls back to. Still, keep `references/docs-map.md` tidy.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-Copyright (c) 2025 Claude Code Powerups Contributors
-
----
-
-**Ready to build production-grade Azure infrastructure?**
-
-Start with: `/azure-architect` or jump directly to any workflow with the slash commands above.
+MIT. See [LICENSE](LICENSE).
